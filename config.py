@@ -9,12 +9,8 @@ from dataclasses import dataclass
 
 @dataclass
 class Settings:
-    # PostgreSQL connection string
+    # PostgreSQL connection string (must be provided via environment variable / Key Vault secret)
     # Format: postgresql://<user>:<password>@<host>:<port>/<database>
-    # Example: postgresql://postgres:postgres@localhost:5432/axiondb
-    DATABASE_URL: str = os.getenv(
-        "DATABASE_URL",
-        "postgresql://axion_user:P%40ssw01rd%40123@localhost:5432/axion_db",
-    )
+    DATABASE_URL: str = os.environ["DATABASE_URL"]
 
 settings = Settings()
