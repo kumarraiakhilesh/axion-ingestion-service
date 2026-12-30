@@ -31,12 +31,14 @@ logger = logging.getLogger("axion-ingestion")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Manage DB pool lifecycle."""
-    logger.info("Connecting to PostgreSQL @ %s", settings.DATABASE_URL)
+    logger.info("Connecting to PostgreSQL...")
     await connect_db()
     logger.info("Database connection pool established")
-    yield
-    logger.info("Shutting down — closing DB pool")
-    await disconnect_db()
+    try:
+        yield
+    finally:
+        logger.info("Shutting down — closing DB pool")
+        await disconnect_db()
 
 
 # ---------------------------------------------------------------------------
