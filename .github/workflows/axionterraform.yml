@@ -91,3 +91,32 @@ jobs:
     - name: Terraform Apply
       if: github.ref == 'refs/heads/"main"' && github.event_name == 'push'
       run: terraform apply -auto-approve -input=false
+
+  security-and-quality:
+    name: 'Security and code quality'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Run tfsec
+      if: ${{ hashFiles('**/*.tf') != '' }}
+      uses: aquasecurity/tfsec-action@v1.0.3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: SonarQube Cloud Scan
+      uses: SonarSource/sonarqube-scan-action@v9
+      env:
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      with:
+        args: >
+          -Dsonar.organization=kumarraiakhilesh
+          -Dsonar.projectKey=kumarraiakhilesh_axion-ingestion-service
+          -Dsonar.sources=.
